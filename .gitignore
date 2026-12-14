@@ -1,9 +1,11 @@
 # Python-generated files
 __pycache__/
 *.py[oc]
-build/
-dist/
-wheels/
+# Anchored to the repo root so they don't swallow Quarto's
+# docs/index_files/libs/revealjs/dist/ (reveal.js core files).
+/build/
+/dist/
+/wheels/
 *.egg-info
 
 # Virtual environments
