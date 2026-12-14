@@ -1,0 +1,16 @@
+---
+title: "Survey report"
+format: html
+params:
+  slope: 0
+  intercept: 0
+---
+
+## Model summary
+
+- Slope: `{python} round(params["slope"], 4)`
+- Intercept: `{python} round(params["intercept"], 4)`
+
+## Figure
+
+![Satisfaction vs. response time](output/fig1.png)

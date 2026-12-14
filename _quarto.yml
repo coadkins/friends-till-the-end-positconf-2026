@@ -1,0 +1,6 @@
+project:
+  type: default
+  # GitHub Pages serves from /docs on main; index.html becomes the site root.
+  output-dir: docs
+  render:
+    - index.qmd

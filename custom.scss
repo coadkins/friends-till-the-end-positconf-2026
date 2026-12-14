@@ -1,0 +1,358 @@
+/*-- scss:defaults --*/
+
+$accent: #8a3ffc;
+
+/*-- scss:rules --*/
+
+// Monospace stack: DejaVu Sans Mono, with fallbacks.
+$mono-stack: "DejaVu Sans Mono", "Menlo", "Consolas", monospace;
+
+.reveal {
+  // File-tab labels (e.g. _targets.R, README.md)
+  .file-tab {
+    font-family: $mono-stack;
+    font-size: 0.6em;
+    font-weight: bold;
+    background: #f4f4f4;
+    padding: 4pt 8pt;
+    border-radius: 4pt 4pt 0 0;
+    display: inline-block;
+  }
+
+  // README panel
+  .readme-panel {
+    background: #f4f4f4;
+    padding: 10pt;
+    border-radius: 4pt;
+    font-family: $mono-stack;
+    font-size: 0.52em;
+    text-align: left;
+    white-space: pre-wrap;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  // Column layout: allow flex items to shrink below content width
+  .columns {
+    gap: 1.5em;
+  }
+
+  .column {
+    min-width: 0;
+  }
+
+  // ASCII directory trees
+  pre.tree {
+    font-family: $mono-stack;
+    font-size: 0.58em;
+    line-height: 1.05;
+    text-align: left;
+    background: none;
+    box-shadow: none;
+    margin: 0;
+    width: auto;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  // Tree color classes ("A dataflow is a package" slide)
+  .def { color: #8a3ffc; }  // pipeline definition
+  .fn  { color: #0f62fe; }  // your functions
+  .env { color: #007d79; }  // locked environment
+  .dir { color: #525252; }  // structure / directories
+  .con { color: #a8a8a8; }  // connector prefixes
+
+  .accent {
+    color: $accent;
+    font-weight: bold;
+  }
+
+  .arrow-accent {
+    color: $accent;
+    font-weight: bold;
+    font-size: 1.6em;
+  }
+
+  // ---- "Dataflow orchestrator / DAG = Directed Acyclic Graph" definition slide ----
+  // One click per line: orchestrator (index 1), DAG (2), "=" (3); the three
+  // words share index 4, so a single click reveals them. Staggered transition
+  // delays (applied only in the visible state) space out the words: spans
+  // count in DOM order — orchestrator(1), DAG(2), =(3), Directed(4),
+  // Acyclic(5), Graph(6) — so the stagger runs on nth-of-type(5)/(6).
+  .dag-title {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
+    text-align: center;
+    font-weight: bold;
+
+    p {
+      margin: 0;
+    }
+
+    .dag-word.fragment {
+      color: $accent;
+      transform: translateY(0.3em);
+      transition: opacity 0.6s ease, transform 0.6s ease !important;
+
+      &.dag-eq {
+        color: #a8a8a8;
+      }
+
+      &.visible {
+        transform: translateY(0);
+
+        &:nth-of-type(5) { transition-delay: 0.5s !important; }
+        &:nth-of-type(6) { transition-delay: 1s !important; }
+      }
+    }
+  }
+
+  // macOS window controls (shared by all overlay pop-ups)
+  .pop-overlay, .terminal-overlay {
+    &::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 84px;
+      height: 20px;
+      background:
+        radial-gradient(circle at 14px 10px, #ff5f57 8px, transparent 8px),
+        radial-gradient(circle at 42px 10px, #febc2e 8px, transparent 8px),
+        radial-gradient(circle at 70px 10px, #28c940 8px, transparent 8px);
+    }
+  }
+
+  // ---- Floating overlay pop-up (fragment) ----
+  .pop-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    z-index: 10;
+
+    max-width: 60%;
+    padding: 2.5em 1.6em 1.2em 1.6em;
+    background: #e1e5ed;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+
+    font-size: 0.7em;
+    text-align: left;
+
+    // Hidden state (before fragment is visible)
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s;
+
+    // Visible state (after click reveals the fragment)
+    &.fragment.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0s;
+    }
+
+    // Offset variants: shift position while keeping the translate(-50%, -50%)
+    // pop-in animation intact.
+    &.offset-up {
+      top: 40%;
+      left: 44%;
+    }
+
+    &.offset-down {
+      top: 62%;
+      left: 56%;
+    }
+
+  }
+
+  // ---- Terminal overlay pop-up (fragment) ----
+  .terminal-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    z-index: 10;
+
+    max-width: 60%;
+    padding: 2.5em 1.4em 1em 1.4em;
+    background: #0c0c0c;
+    border: 1px solid #333;
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+
+    font-family: $mono-stack;
+    font-size: 0.65em;
+    color: #33ff33;
+    text-align: left;
+    white-space: pre;
+
+    // Hidden state (before fragment is visible)
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s;
+
+    // Visible state (after click reveals the fragment)
+    &.fragment.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+      transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0s;
+    }
+  }
+
+  // ---- Fit code blocks without scrolling ----
+  .fit-code pre {
+    font-size: 0.42em;
+    max-height: none;
+    overflow: visible;
+  }
+
+  // ---- Stacked code walkthroughs ----
+  // Fragment code blocks share one grid cell (.r-stack); keep their
+  // width consistent as they fade in and out.
+  .code-stack > * {
+    width: 100%;
+  }
+
+  // ---- Orchestrator Babel quadrant ----
+  .quadrant {
+    position: relative;
+    width: 84%;
+    height: 62vh;
+    margin: 0 auto;
+
+    // Labels carry cluster (--cx/--cy) and quadrant (--qx/--qy) coordinates;
+    // a hidden .sort-trigger fragment flips them, and the transition animates
+    // the move.
+    .tool {
+      position: absolute;
+      font-size: 0.72em;
+      left: var(--cx);
+      top: var(--cy);
+      transition: left 0.8s ease-in-out, top 0.8s ease-in-out, color 0.4s ease, font-size 0.4s ease;
+    }
+
+    &:has(.sort-trigger.fragment.visible) .tool {
+      left: var(--qx);
+      top: var(--qy);
+    }
+
+    // Hidden triggers exist only to flip CSS state via :has(); they are
+    // never visible on screen.
+    .sort-trigger,
+    .hl-targets-trigger,
+    .hl-hamilton-trigger {
+      position: absolute;
+      width: 0;
+      height: 0;
+      visibility: hidden;
+
+      &.fragment.visible {
+        visibility: hidden;
+      }
+    }
+
+    // After the grid forms (step 4), highlight targets in purple
+    &:has(.hl-targets-trigger.fragment.visible) .tool.targets {
+      color: $accent;
+      font-weight: bold;
+      font-size: 0.85em;
+    }
+
+    // As a next reveal (step 5), highlight Hamilton in blue
+    &:has(.hl-hamilton-trigger.fragment.visible) .tool.hamilton {
+      color: #0f62fe;
+      font-weight: bold;
+      font-size: 0.85em;
+    }
+
+    .tool.highlight {
+      font-size: 0.85em;
+      font-weight: bold;
+      color: $accent;
+    }
+
+    .q-tint {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%;
+      height: 50%;
+      background: rgba($accent, 0.06);
+    }
+
+    .q-axis-h {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      border-top: 0.5pt solid #c6c6c6;
+    }
+
+    .q-axis-v {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      height: 100%;
+      border-left: 0.5pt solid #c6c6c6;
+    }
+
+    .q-label {
+      position: absolute;
+      font-size: 0.58em;
+      color: gray;
+    }
+
+    .q-label.top    { top: 0.1em; left: 50%; transform: translateX(-50%); }
+    .q-label.bottom { bottom: 0.1em; left: 50%; transform: translateX(-50%); }
+    .q-label.left {
+      left: 0.2em;
+      top: 50%;
+      transform: rotate(-90deg) translateX(-50%);
+      transform-origin: left center;
+    }
+    .q-label.right {
+      right: 0.2em;
+      top: 50%;
+      transform: rotate(90deg) translateX(50%);
+      transform-origin: right center;
+    }
+  }
+
+  // ---- Centered table slide ----
+  // Title stays at the top; the table is centered in the space below it.
+  section.center-table-slide {
+    display: flex;
+    flex-direction: column;
+
+    .center-table {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      table {
+        font-size: 0.75em;
+        width: auto;
+        max-width: 90%;
+        margin: 0 auto;
+      }
+    }
+  }
+}
+
+// Consistent title size across content slides
+.reveal .slides section h2 {
+  font-size: 1.6em;
+}

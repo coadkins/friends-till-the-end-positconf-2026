@@ -1,0 +1,418 @@
+---
+title: "Friends Till the End (to End)"
+subtitle: "Growing R and Python Projects into Pipelines with targets and Hamilton"
+author: "Cory Adkins"
+format:
+  revealjs:
+    theme: [simple, custom.scss]
+    incremental: false
+    title-slide-attributes:
+      data-background-image: "images/title-background.svg"
+filters:
+  - filters/include-snippet.lua  # slide code comes from examples/ snippet markers
+  - flourish
+  - roughnotation
+revealjs-plugins:
+  - codewindow
+---
+
+## Another day at the office 
+
+:::: {.columns}
+::: {.column width="38%"}
+<pre class="tree">my-analysis/
+├── README.md
+├── explore.ipynb
+├── report.qmd
+data/
+└── survey_final.csv</pre>
+:::
+::: {.column width="62%"}
+::: {.codewindow}
+```markdown
+# README
+Analysis for Jen, 11/30/2025
+```
+:::
+:::
+::::
+
+::: {.pop-overlay .fragment .offset-up}
+**From**: jen@data.biz\
+**To**: cory@data.biz
+
+Can you incorporate new survey data? Also which customers were most impacted by the new features?
+:::
+
+::: {.pop-overlay .fragment .offset-down}
+**From**: jen@data.biz\
+**To**: cory@data.biz
+
+Also — the responses for Anomaly Inc. don't look right. Can you re-run everything before the meeting this morning?
+:::
+
+## But then ...
+
+:::: {.columns}
+::: {.column width="45%"}
+<pre class="tree">my-analysis/
+├── README.md
+├── explore.ipynb
+├── 01_clean_data.R
+├── 02_fit_model.R
+├── 02b_fit_model_no_outliers.R
+├── 03_make_plots.R
+├── report.qmd
+├── 🤖 probe_customers.R
+├── 🤖 probit_model_comparison.R
+data/
+├── survey_2026-03-14.csv
+├── survey_final.csv
+├── survey_final_2026-02-15.csv
+output/
+├── model.rds
+├── model_no_outliers.rds
+└── fig1.png</pre>
+:::
+::: {.column width="55%"}
+::: {.codewindow}
+```markdown
+# README
+Run the scripts in order:
+
+  01_clean_data.R
+  02_fit_model.R  (~30 min)
+  03_make_plots.R
+
+-- run 02b INSTEAD of 02 for the
+outlier version.
+
+Then run `quarto render report.qmd`.
+
+If you get a factor error, re-run
+01_clean_data.R. DO NOT run explore.ipynb.
+
+TODO: clean this up
+```
+:::
+:::
+::::
+
+::: {.pop-overlay .fragment}
+**From**: cory@data.biz\
+**To**: jen@data.biz 
+
+I'm out sick today! 🤢
+
+:::
+
+## {data-background-transition="none"}
+
+::: {.dag-title .r-fit-text}
+<span class="dag-word fragment" data-fragment-index="1">Dataflow orchestrator</span><br>
+<span class="dag-word fragment" data-fragment-index="2">DAG</span><br>
+<span class="dag-word dag-eq fragment" data-fragment-index="3">=</span> <span class="dag-word fragment" data-fragment-index="4">Directed</span> <span class="dag-word fragment" data-fragment-index="4">Acyclic</span> <span class="dag-word fragment" data-fragment-index="4">Graph</span>
+:::
+
+## {.center}
+
+![](images/dag_16x9.png){fig-align="center"}
+
+## {.center}
+
+![](images/cache_run_16x9.png){fig-align="center"}
+
+## The Rosetta DAG {auto-animate="true"}
+
+![](images/dag-r-python.svg)
+
+## The Rosetta DAG {auto-animate="true"}
+
+![](images/agents-dag-r-python.svg)
+
+## Orchestrator Babel
+
+<div class="quadrant">
+  <!-- axes, tint, axis labels: appear at step 3 -->
+  <div class="q-tint fragment fade-in" data-fragment-index="3"></div>
+  <div class="q-axis-h fragment fade-in" data-fragment-index="3"></div>
+  <div class="q-axis-v fragment fade-in" data-fragment-index="3"></div>
+  <span class="q-label top fragment fade-in" data-fragment-index="3">EMBEDDED</span>
+  <span class="q-label bottom fragment fade-in" data-fragment-index="3">EXTERNAL</span>
+  <span class="q-label left fragment fade-in" data-fragment-index="3">FUNCTION ORIENTED</span>
+  <span class="q-label right fragment fade-in" data-fragment-index="3">TASK OR PROCESS ORIENTED</span>
+
+  <!-- hidden trigger: when this fragment becomes visible (step 3), the
+       :has() rule in custom.scss flips every .tool to its quadrant coords
+       and the CSS transition animates the move -->
+  <span class="sort-trigger fragment" data-fragment-index="3"></span>
+  <span class="hl-targets-trigger fragment" data-fragment-index="4"></span>
+  <span class="hl-hamilton-trigger fragment" data-fragment-index="5"></span>
+
+  <!-- single set of labels: cluster coords in --cx/--cy, quadrant coords
+       in --qx/--qy -->
+  <span class="tool" style="--cx: 62%; --cy: 18%; --qx: 64%; --qy: 60%;">Airflow</span>
+  <span class="tool" style="--cx: 5%; --cy: 52%; --qx: 68%; --qy: 50%;">Prefect</span>
+  <span class="tool" style="--cx: 22%; --cy: 70%; --qx: 10%; --qy: 74%;">Dagster</span>
+  <span class="tool" style="--cx: 68%; --cy: 80%; --qx: 56%; --qy: 76%;">Snakemake</span>
+  <span class="tool" style="--cx: 38%; --cy: 28%; --qx: 30%; --qy: 62%;">dbt</span>
+  <span class="tool" style="--cx: 82%; --cy: 50%; --qx: 58%; --qy: 88%;">Nextflow</span>
+
+  <!-- targets: visible from start, sorts at step 3, highlighted at step 4 -->
+  <span class="tool targets" style="--cx: 8%; --cy: 10%; --qx: 10%; --qy: 16%;">targets</span>
+
+  <!-- Hamilton: visible from start, sorts at step 3, highlighted at step 5 -->
+  <span class="tool hamilton" style="--cx: 35%; --cy: 90%; --qx: 10%; --qy: 30%;">Hamilton</span>
+</div>
+
+# Functions declare nodes, arguments draw edges 
+
+## A directed adélie graph
+
+::: {style="height: 140px"}
+:::
+
+![](examples/penguin_features/dag.png){fig-align="center"}
+
+## A dataflow is a package {auto-animate="true"}
+
+::: {style="height: 80px"}
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+**R / targets**
+
+<pre class="tree"><span class="dir">my-analysis/</span>
+<span class="con">├── </span><span class="def">_targets.R</span>
+<span class="con">├── </span><span class="dir">R/</span>
+<span class="con">│   ├── </span><span class="fn">functions.R</span>
+<span class="con">│   └── </span><span class="fn">utils.R</span>
+<span class="con">├── </span><span class="env">renv.lock</span>
+<span class="con">└── </span><span class="env">DESCRIPTION</span></pre>
+:::
+::: {.column width="50%"}
+**Python / Hamilton**
+
+<pre class="tree"><span class="dir">my-project/</span>
+<span class="con">├── </span><span class="def">run.py</span>
+<span class="con">├── </span><span class="dir">src/my_project/</span>
+<span class="con">│   ├── </span><span class="fn">functions.py</span>
+<span class="con">│   └── </span><span class="dir">__init__.py</span>
+<span class="con">├── </span><span class="env">pyproject.toml</span>
+<span class="con">└── </span><span class="env">uv.lock</span></pre>
+:::
+::::
+
+::: {.fragment}
+Same three parts: a <span class="def">**dataflow runner**</span>, your <span class="fn">**functions**</span>, a <span class="env">**locked environment**</span>.
+:::
+
+## In targets, the dataflow is explicit
+
+::: {.cell data-flourish='[{"target":"penguins_bill_measures_c","style":"--rn-type: highlight; --rn-color: #b4d8e4; --rn-index: 3;"},
+{"target":"center_bill_measures","style":"--rn-type: highlight; --rn-color: #b4d8e4; --rn-index: 1;"},
+{"target": "penguin_df", "style": "--rn-type: highlight; --rn-color: #b4d8e4; --rn-index: 2;"}]'}
+
+<span class="file-tab">_targets.R</span>
+```r
+tar_target(name = penguins_bill_measures_c,
+            command = center_bill_measures(penguin_df))
+```
+<span class="file-tab">functions.R</span>
+```r
+#' Center all bill_* columns by subtracting their means
+#'
+#' @param penguin_df Data frame of penguin measurements.
+#' @return Data frame of mean-centered bill measures.
+center_bill_measures <- function(penguin_df) {
+  penguin_df |>
+    select(starts_with("bill_")) |>
+    mutate(across(everything(), \(x) x - mean(x, na.rm = TRUE)))
+}
+```
+:::
+
+## In targets, the dataflow is explicit 
+
+::: {.r-stack}
+![](examples/penguin_features/dag.png){.nostretch fig-align="center" width="64%"}
+
+![](examples/penguin_features/dag_focus_input.png){.fragment .fade-in-then-out fragment-index=1 fig-align="center" width="64%"}
+
+![](examples/penguin_features/dag_focus_bill.png){.fragment .fade-in-then-out fragment-index=2 fig-align="center" width="64%"}
+
+![](examples/penguin_features/dag_focus_fits.png){.fragment fragment-index=3 fig-align="center" width="64%"}
+:::
+
+<span class="file-tab">_targets.R</span>
+
+::: {.fragment fragment-index=1}
+```r
+list(
+  tar_target(penguin_df, palmerpenguins::penguins),
+```
+:::
+
+::: {.fragment fragment-index=2}
+```r
+  tar_target(penguins_bill_measures_c, center_bill_measures(penguin_df)),
+  # ...
+```
+:::
+
+::: {.fragment fragment-index=3}
+```r
+  tar_target(fit_comparison,
+             compare_fits(penguin_fit_bill_only, penguin_fit_full))
+)
+```
+:::
+
+## In Hamilton, the dataflow is implicit 
+
+::: {.cell data-flourish='[{"target":"penguins_bill_measures_c","style":"--rn-type: highlight; --rn-color: #b4d8e4; --rn-index: 1;"},
+{"target":"penguin_df","style":"--rn-type: highlight; --rn-color: #b4d8e4; --rn-index: 2;"}]'}
+
+<span class="file-tab">functions.py</span>
+
+```{.python include="examples/penguin_features/pipeline.py" snippet="penguins_bill_measures_c"}
+import polars.selectors as cs
+```
+:::
+
+## In Hamilton, the dataflow is implicit 
+
+::: {.r-stack}
+![](examples/penguin_features/dag.png){.nostretch fig-align="center" width="64%"}
+
+![](examples/penguin_features/dag_focus_input.png){.fragment .fade-in-then-out fragment-index=1 fig-align="center" width="64%"}
+
+![](examples/penguin_features/dag_focus_bill.png){.fragment .fade-in-then-out fragment-index=2 fig-align="center" width="64%"}
+
+![](examples/penguin_features/dag_focus_fits.png){.fragment fragment-index=3 fig-align="center" width="64%"}
+:::
+
+<span class="file-tab">functions.py</span>
+
+:::: {.r-stack .code-stack .fit-code}
+::: {.fragment .fade-in-then-out fragment-index=1}
+```{.python include="examples/penguin_features/pipeline.py" snippet="penguin_df"}
+```
+:::
+
+::: {.fragment .fade-in-then-out fragment-index=2}
+```{.python include="examples/penguin_features/pipeline.py" snippet="penguins_bill_measures_c"}
+```
+:::
+
+::: {.fragment .fade-in-then-out fragment-index=3}
+```{.python include="examples/penguin_features/pipeline.py" snippet="fit_comparison"}
+```
+:::
+::::
+
+## Putting it together... {auto-animate="true"}
+
+:::: {.columns}
+::: {.column width="50%"}
+
+<span class="file-tab">_targets.R</span>
+
+```r
+library(targets)
+
+tar_source()
+tar_option_set(packages = 
+  ("dplyr", "broom"))
+
+list(
+  tar_target(
+# ...
+  )
+)
+```
+:::
+::: {.column width="50%"}
+
+<span class="file-tab">run.py</span>
+
+```python
+from hamilton import driver
+import my_project
+
+dr = (
+    driver.Builder()
+    .with_modules(my_project)
+    .build()
+)
+
+results = dr.execute(
+  ["fit_comparison"])
+```
+:::
+::::
+
+![](images/bash-both-commands.svg){.nostretch fig-align="center" width="85%"}
+
+## Next-level decorations
+
+![](images/python-decorators.svg)
+
+## Next-level decorations {.center-table-slide}
+
+::: {.center-table}
+
+| Hamilton decorator | Logic           | Use case |
+|:-------------------|:----------------|:---------|
+| `@config.when`     | if...then       | Easily tweak a dataflow |
+| `@parameterize`    | for loop        | Reuse one function for multiple nodes |
+| `@subdag`          | `purrr::pmap()` <br>`itertools.starmap()` | Reuse an entire dataflow in many contexts |
+
+:::
+
+## Static branching with `@subdag`
+
+::: {.r-stack}
+![](examples/model_evaluation/dag.png){.nostretch fig-align="center" width="100%"}
+
+![](examples/model_evaluation/dag_focus_binned_ordinal.png){.fragment fragment-index=1 fig-align="center" width="100%"}
+:::
+
+::: {.pop-overlay .fragment fragment-index=2}
+```python
+@subdag(
+    fitting,
+    inputs={"features": source("binned_features"),
+            "outcome": source("y_ordinal")},
+    config={"family": "ordinal"},
+)
+def binned_ordinal(fit_summary: dict) -> dict:
+    """Binned features, ordinal likelihood."""
+    return fit_summary
+```
+
+
+:::
+
+## ❌ Scheduling, retries, complex ETL 
+
+![](examples/complex_etl/dag_failure.png){.nostretch fig-align="center" width="100%"}
+
+## Hamilton workflows for targets users
+
+:::: {.columns}
+::: {.column width="55%"}
+- Dynamic generation of Quarto reports 
+- Threaded and parallel computing
+- Proper caching for R objects
+:::
+
+::: {.column width="45%"}
+![](images/qr-code.png){fig-align="center" width="120%"}
+:::
+::::
+
+## Thank You
+
+Questions?

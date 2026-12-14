@@ -1,0 +1,23 @@
+---
+title: "Penguin species report"
+format: html
+species: "Adelie"
+count: 0
+mean_bill_length_mm: 0
+mean_bill_depth_mm: 0
+mean_flipper_length_mm: 0
+mean_body_mass_g: 0
+---
+
+# {{< meta species >}}
+
+This report summarizes {{< meta count >}} penguins.
+
+| Measurement | Mean |
+|---|---:|
+| Bill length (mm) | {{< meta mean_bill_length_mm >}} |
+| Bill depth (mm) | {{< meta mean_bill_depth_mm >}} |
+| Flipper length (mm) | {{< meta mean_flipper_length_mm >}} |
+| Body mass (g) | {{< meta mean_body_mass_g >}} |
+
+*Source: Palmer Penguins. Means omit missing measurements.*
